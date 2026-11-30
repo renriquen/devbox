@@ -5,7 +5,7 @@ machines that run as exe.dev VMs.
 
 ## Status
 
-This is early. Nothing is built yet and nothing here is usable. 
+This is early. Nothing is built yet and nothing here is usable.
 
 ## License
 
