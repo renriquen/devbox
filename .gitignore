@@ -12,3 +12,7 @@ Thumbs.db
 # Claude Code local state
 .claude/worktrees/
 .claude/settings.local.json
+
+# Build outputs
+app/.build/
+app/build.noindex/
