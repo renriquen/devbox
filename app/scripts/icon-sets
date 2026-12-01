@@ -1,0 +1,14 @@
+#!/bin/sh
+# Vendors the app's icon set into app/Sources/Devbox/Resources/Icons/<folder>/:
+# exactly the glyphs icons.json there names, at the version it pins, from
+# npm by way of cdn.jsdelivr.net, each checked to be a plain icon SVG, with
+# the set's LICENSE; an SVG the manifest no longer names is removed. The
+# folder is committed; run this after changing icons.json.
+#   app/scripts/icon-sets           (fetch and write)
+#   app/scripts/icon-sets -check    (fetch and compare with what is on disk)
+set -eu
+here="$(cd "$(dirname "$0")/.." && pwd)"
+tool="$here/.build/icon-sets-tool"
+mkdir -p "$here/.build"
+go build -C "$here/scripts/iconsets" -o "$tool" .
+exec "$tool" -manifest "$here/Sources/Devbox/Resources/Icons/icons.json" "$@"
