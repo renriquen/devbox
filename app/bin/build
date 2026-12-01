@@ -1,0 +1,38 @@
+#!/bin/sh
+# The app bundle: app/build.noindex/devbox.app. The Swift package builds
+# the app (release, or debug with -d), and the bundle takes its
+# Info.plist, PkgInfo, the binary and the target's resource bundle (the
+# icons, in Contents/Resources, where IconResources looks), then gets an
+# ad hoc signature so macOS runs it. It installs nothing and launches nothing. The bundle's
+# folder ends in .noindex so Spotlight skips it.
+#   app/bin/build [-d]
+set -eu
+here="$(cd "$(dirname "$0")/.." && pwd)"
+config=release
+for a in "$@"; do
+  case "$a" in
+    -d) config=debug ;;
+    *) echo "build: unknown argument: $a (bin/build [-d])" >&2; exit 2 ;;
+  esac
+done
+
+# A failed build stops here, before an older binary is packaged.
+(cd "$here" && swift build -c "$config" --product Devbox) || {
+  echo "build: swift build failed; not packaging" >&2; exit 1; }
+bin="$here/.build/$config/Devbox"
+[ -x "$bin" ] || { echo "build: swift build did not produce $bin" >&2; exit 1; }
+# SwiftPM's name for the Devbox target's resources: <package>_<target>,
+# a bundle of its own (Contents/Resources inside).
+resources="$here/.build/$config/Devbox_Devbox.bundle"
+[ -f "$resources/Contents/Resources/Icons/icons.json" ] || {
+  echo "build: swift build did not produce $resources with Icons/icons.json" >&2; exit 1; }
+
+app="$here/build.noindex/devbox.app"
+rm -rf "$app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp "$here/Resources/Info.plist" "$app/Contents/Info.plist"
+printf 'APPL????' > "$app/Contents/PkgInfo"
+cp "$bin" "$app/Contents/MacOS/Devbox"
+cp -R "$resources" "$app/Contents/Resources/"
+codesign --force --sign - "$app" >/dev/null
+echo "$app"
