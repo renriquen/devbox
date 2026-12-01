@@ -19,5 +19,14 @@ let package = Package(
             resources: [.copy("Resources/Icons")],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
+        // Arithmetic and data only (swift test): the contrast contract,
+        // the colour arithmetic, the icon manifest, the viewer's role
+        // tables, and a lint that reads the sources for raw colours and
+        // sizes. Nothing here draws a view or opens a window.
+        .testTarget(
+            name: "DevboxTests",
+            dependencies: ["Devbox"],
+            swiftSettings: [.defaultIsolation(MainActor.self)]
+        ),
     ]
 )
